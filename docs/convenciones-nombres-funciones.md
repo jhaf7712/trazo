@@ -1,253 +1,217 @@
-# Convenciones de nombres de funciones y parámetros
+# Convenciones de nomenclatura de funciones y parámetros
 
-Este documento formaliza las reglas de nomenclatura que el proyecto **Trazo** sigue de manera consistente en toda su API pública y código interno. Su objetivo es que cualquier colaborador pueda escribir o leer código del proyecto sin necesidad de adivinar los nombres correctos.
+Este documento formaliza las convenciones de nomenclatura que el proyecto Trazo sigue de forma consistente en su API pública. Su propósito es que cualquier contribuidor nuevo pueda nombrar funciones y parámetros de manera coherente con el resto del código, sin tener que inferir las reglas implícitas leyendo otros archivos.
 
----
-
-# 1. camelCase para funciones y parámetros
-
-Todos los nombres de funciones y parámetros usan **camelCase**: la primera palabra en minúscula y cada palabra siguiente con la primera letra en mayúscula, sin guiones ni guiones bajos.
-
-## Correcto
-
-```js
-function gaussSeidel({ A, b, x0, tolerancia, maxIter }) { ... }
-
-function crearResultado({
-  resultado,
-  iteraciones,
-  convergio
-}) { ... }
-
-function validarMatrizCuadrada(A) { ... }
-```
-
-## Incorrecto
-
-```js
-function gauss_seidel(...)      // snake_case — prohibido
-function GaussSeidel(...)       // PascalCase — reservado para clases
-function validar_matriz(...)    // snake_case — prohibido
-```
-
-La única excepción son los nombres de archivo, que pueden usar guión bajo (`gauss_seidel.js`) por convención del sistema de archivos del proyecto.
+Para las convenciones de estilo de código general (indentación, longitud de línea, formato de comentarios) ver `docs/estandares-codigo.md`. Este documento cubre exclusivamente el **nombrado de la API pública**.
 
 ---
 
-# 2. Español como idioma de nombres
+## 1. Idioma
 
-Todos los nombres de funciones, parámetros y variables usan español, con las excepciones listadas en `docs/glosario-ingles-espanol.md`.
-
-## Correcto
+**El español es el idioma oficial para todos los nombres de la API pública** de Trazo: nombres de funciones, parámetros, campos del resultado, y mensajes de error.
 
 ```js
-let tolerancia = 1e-6;
-let iteraciones = [];
-let convergio = false;
-let resultado = [];
+// ✅ Correcto
+function biseccion({ f, a, b, tolerancia, maxIter }) { ... }
+export function exportarJSON(resultado, metadatos) { ... }
+export function validarFuncion(fn) { ... }
+
+// ❌ Incorrecto
+function bisection({ fn, start, end, tolerance, maxIterations }) { ... }
 ```
 
-## Incorrecto
+### Excepciones documentadas
 
-```js
-let tolerance = 1e-6; // inglés — prohibido salvo excepciones documentadas
-let iterations = [];
-let converged = false;
-```
+Las siguientes funciones usan inglés por razones históricas o de convención matemática establecida. Son excepciones explícitas — no son el modelo a seguir para código nuevo:
 
-## Excepciones documentadas
+| Función | Ubicación | Razón |
+|---|---|---|
+| `linearInterpolation` | `src/interpolacion/linear.js` | Código legado anterior a la adopción del español |
+| `polyEval` | `src/interpolacion/polyEval.js` | Abreviatura matemática internacional |
+| `derivative` | `src/integracion/derivative.js` | Código legado |
+| `det2x2`, `det3x3` | `src/lineales/determinant.js` | Abreviatura matemática, nombres muy cortos |
+| `metodHeun`, `metodoPuntoMedio` | `src/edo/runge_kutta_2.js` | Nombres propios (Heun es un apellido) |
 
-Ciertos términos técnicos de álgebra lineal y matemáticas se mantienen en su forma estándar internacional porque traducirlos generaría confusión.
-
-| Término en el código | Por qué no se traduce |
-|----------------------|-----------------------|
-| `A`, `b`, `x`, `x0` | Notación matricial universal |
-| `L`, `U` | Factores de la descomposición LU |
-| `maxIter` | Híbrido establecido; ver sección 3 |
-| `n` | Dimensión de la matriz, convención matemática |
-
-Consulta `docs/glosario-ingles-espanol.md` para la lista completa.
+> 👉 Todo código nuevo debe usar español. Si hay duda sobre cómo traducir un término técnico, consultar primero si ya existe un precedente en el proyecto (por ejemplo, `tolerancia` para *tolerance*, `maxIter` para *maxIterations*).
 
 ---
 
-# 3. Parámetros estándar para métodos iterativos
+## 2. Formato de nombres: `camelCase`
 
-Todo método iterativo del proyecto (Jacobi, Gauss-Seidel y futuros métodos similares) debe usar exactamente estos nombres y valores por defecto, sin variación.
-
-| Parámetro | Tipo | Valor por defecto | Descripción |
-|-----------|------|------------------|-------------|
-| `tolerancia` | `number` | `1e-6` | Umbral de convergencia: el método se detiene cuando el error es menor que este valor. |
-| `maxIter` | `number` | `100` | Número máximo de iteraciones permitidas antes de declarar no convergencia. |
-| `x0` | `number[]` | `Array(n).fill(0)` | Vector de solución inicial; si no se provee, se usa el vector cero. |
-
-## Ejemplo canónico
+Todas las funciones y parámetros usan `camelCase` — primera letra en minúscula, cada palabra siguiente comienza en mayúscula, sin guiones ni guiones bajos:
 
 ```js
-function jacobi({
-  A,
-  b,
-  x0,
-  tolerancia = 1e-6,
-  maxIter = 100
-}) { ... }
+// ✅ Correcto
+function regresionLineal(xs, ys) { ... }
+function gaussSeidel({ A, b, tolerancia, maxIter }) { ... }
+function crearResultado({ resultado, iteraciones, convergio, mensaje, meta }) { ... }
 
-function gaussSeidel({
-  A,
-  b,
-  x0,
-  tolerancia = 1e-6,
-  maxIter = 100
-}) { ... }
+// ❌ Incorrecto
+function regresion_lineal(xs, ys) { ... }
+function GaussSeidel({ A, b, Tolerancia, MaxIter }) { ... }
 ```
 
-## Reglas adicionales
-
-- `tolerancia` siempre en español completo; nunca `tol`, `epsilon` ni `eps`.
-- `maxIter` es el único híbrido aceptado: `max` en inglés + `Iter` (abreviatura de iteraciones).
-- No usar:
-  - `maxIteraciones`
-  - `iteracionesMaximas`
-  - `maxI`
-- Si un método no usa alguno de estos parámetros (por ejemplo, un método directo que no itera), simplemente no se declara; no se inventa un nombre alternativo.
+Los nombres de archivos usan `kebab-case` (por ejemplo `gauss-seidel.js`, `newton-raphson.js`), pero el nombre de la función exportada dentro del archivo usa `camelCase` (`gaussSeidel`, `newtonRaphson`). La relación entre ambos es consistente: el nombre del archivo en `kebab-case` corresponde al nombre de la función en `camelCase`.
 
 ---
 
-# 4. Convención de prefijos
+## 3. Prefijos de función por rol
 
-Los módulos del proyecto usan prefijos consistentes que indican la responsabilidad de cada función. Respetar estos prefijos es obligatorio al agregar nuevas funciones.
+El proyecto usa prefijos de verbo que comunican inmediatamente el rol de una función. Seguir esta convención facilita la búsqueda y hace predecible el nombre de una función antes de haberla visto.
 
-## `validar`
+### `validar-`
 
-Funciones que comprueban que los datos de entrada sean correctos y lanzan `ErrorDominio` si no lo son.
-
-No retornan valores útiles: su único propósito es fallar rápido ante datos inválidos.
+Funciones que comprueban que un argumento cumple una condición y lanzan un error si no:
 
 ```js
-validarMatrizCuadrada(A)   // lanza si A no es cuadrada
-validarVector(b, n)        // lanza si b no tiene longitud n
-validarTolerancia(tol)     // lanza si tol no es un número positivo
-validarIteraciones(maxIter)// lanza si maxIter no es un entero positivo
+// src/core/validaciones.js
+export function validarFuncion(fn) { ... }
+export function validarNumero(n) { ... }
+export function validarIntervalo(a, b) { ... }
+export function validarMatrizCuadrada(matriz) { ... }
+
+// src/utils/validaciones.js
+function validarTolerancia(tol) { ... }
+function validarIteraciones(maxIter) { ... }
+function validarVector(vector, dimension) { ... }
 ```
 
-**Ubicación**
+Las funciones `validar-` no devuelven un valor — su contrato es "lanzar error o no hacer nada".
 
+### `exportar-`
+
+Funciones que convierten datos a un formato externo (JSON, CSV, archivo):
+
+```js
+// src/io/exportar_json.js
+export function exportarJSON(resultado, metadatos) { ... }
+export function exportarJSONArchivo(resultado, metadatos, ruta) { ... }
+
+// src/io/exportar_csv.js
+export function exportarCSV(tabla, opciones) { ... }
+export function exportarCSVArchivo(tabla, ruta, opciones) { ... }
 ```
-src/utils/validaciones.js
+
+### `calcular-`
+
+Funciones que realizan un cómputo auxiliar y devuelven un valor numérico, sin seguir el contrato completo de `crearResultado`:
+
+```js
+// src/utils/math.js
+function calcularErrorRelativo(valorActual, valorAnterior) { ... }
+```
+
+### Sin prefijo (nombres de método numérico)
+
+Los métodos numéricos principales no llevan prefijo — se nombran directamente por el método matemático:
+
+```js
+biseccion(...)       // no calcularBiseccion(...)
+gaussSeidel(...)     // no resolverGaussSeidel(...)
+lagrange(...)        // no interpolarLagrange(...)
+euler(...)           // no resolverEuler(...)
 ```
 
 ---
 
-## `calcular`
+## 4. Parámetros estándar en métodos iterativos
 
-Funciones que ejecutan un cómputo matemático y retornan un resultado numérico o estructurado.
+Todos los métodos que realizan un proceso iterativo (métodos de raíces, sistemas lineales iterativos, EDO) usan exactamente los mismos nombres y valores por defecto para sus parámetros de control. Esta uniformidad permite que el usuario no tenga que memorizar nombres distintos para cada método.
+
+### Nombres canónicos
+
+| Parámetro | Tipo | Valor por defecto | Significado |
+|---|---|---|---|
+| `tolerancia` | `number` | `1e-6` | Criterio de parada: el método converge cuando el error cae por debajo de este valor |
+| `maxIter` | `number` | `100` | Número máximo de iteraciones permitidas antes de declarar no convergencia |
+
+### Evidencia en el código
 
 ```js
-calcularError(xNuevo, xViejo)      // norma euclidiana entre dos vectores
-calcularDeterminante(A)            // determinante de una matriz
+// src/no-lineales/biseccion.js
+function biseccion({ f, a, b, tolerancia = 1e-6, maxIter = 100 })
+
+// src/no-lineales/newton-raphson.js
+function newtonRaphson({ f, df, x0, tolerancia = 1e-6, maxIter = 100 })
+
+// src/no-lineales/secante.js
+function secante({ f, x0, x1, tolerancia = 1e-6, maxIter = 100 })
+
+// src/no-lineales/punto-fijo.js
+function puntoFijo({ g, x0, tolerancia = 1e-6, maxIter = 100 })
+
+// src/no-lineales/muller.js
+function muller({ f, x0, x1, x2, tolerancia = 1e-6, maxIter = 100 })
+
+// src/lineales/jacobi.js
+function jacobi({ A, b, x0, tolerancia = 1e-6, maxIter = 100 })
+
+// src/lineales/gauss-seidel.js
+function gaussSeidel({ A, b, tolerancia = 1e-6, maxIter = 100 })
+```
+
+> 👉 **Regla**: cualquier método iterativo nuevo debe usar exactamente `tolerancia` (no `tol`, no `epsilon`, no `precision`) y `maxIter` (no `maxIteraciones`, no `nMax`, no `iterations`). Los valores por defecto deben ser `1e-6` y `100` respectivamente, salvo que haya una razón matemática específica para usar otro valor.
+
+---
+
+## 5. Parámetros de funciones matemáticas
+
+Para los métodos que reciben una función matemática como argumento, el nombre del parámetro varía según el tipo de método:
+
+| Parámetro | Contexto de uso |
+|---|---|
+| `f` | Función a evaluar en cualquier método (raíces, integración, EDO) |
+| `df` | Derivada de `f` (exclusivo de Newton-Raphson) |
+| `g` | Función de iteración en punto fijo (`x = g(x)`) |
+
+```js
+biseccion({ f, a, b })           // f es la función cuya raíz se busca
+newtonRaphson({ f, df, x0 })     // f y su derivada df
+puntoFijo({ g, x0 })             // g es la función de iteración
+euler({ f, x0, y0, h, xFinal }) // f es f(x, y) en la EDO y' = f(x, y)
 ```
 
 ---
 
-## `crear`
+## 6. Parámetros de intervalo y dominio
 
-Funciones que construyen y retornan un objeto estructurado siguiendo el contrato del proyecto.
+Para métodos que operan sobre un intervalo `[a, b]`:
 
-```js
-crearResultado({
-  resultado,
-  iteraciones,
-  convergio,
-  mensaje,
-  meta
-})
-```
+| Parámetro | Significado |
+|---|---|
+| `a` | Extremo izquierdo (inferior) del intervalo |
+| `b` | Extremo derecho (superior) del intervalo |
+| `x` | Punto de evaluación o aproximación inicial |
+| `x0` | Punto inicial para métodos iterativos de un solo punto |
+| `x0, x1` | Dos puntos iniciales (secante) |
+| `x0, x1, x2` | Tres puntos iniciales (Müller) |
 
-**Ubicación**
+Para métodos de interpolación:
 
-```
-src/core/contrato.js
-```
+| Parámetro | Significado |
+|---|---|
+| `puntos` | Array de pares `[[x0, y0], [x1, y1], ...]` |
+| `x` | Valor de la variable independiente donde se interpola |
 
----
+Para sistemas lineales:
 
-## `exportar`
-
-Funciones que transforman datos internos a un formato externo (texto, tabla o archivo). No realizan cómputo matemático.
-
-```js
-exportarCSV(iteraciones)
-exportarTabla(iteraciones, opciones)
-```
+| Parámetro | Significado |
+|---|---|
+| `A` | Matriz de coeficientes (mayúscula, por convención matemática) |
+| `b` | Vector de términos independientes |
 
 ---
 
-# 5. Estructura de parámetros: objeto desestructurado
+## 7. Inconsistencias actuales en el proyecto
 
-Las funciones públicas de Trazo reciben sus argumentos como un único objeto desestructurado, no como parámetros posicionales separados.
+El código del proyecto tiene algunas inconsistencias respecto a las convenciones descritas en este documento. Se listan aquí para que los contribuidores las conozcan y no las repliquen en código nuevo:
 
-Esto permite:
+| Inconsistencia | Archivo | Estado |
+|---|---|---|
+| Parámetros posicionales en lugar de objeto | `src/diferencias/diferencia_centrada.js`, `src/edo/runge_kutta_2.js`, `src/integracion/trapezoidal.js`, `src/integracion/simpson_compuesto.js` | Legado — no replicar |
+| Nombres en inglés en funciones públicas | `linearInterpolation`, `polyEval`, `derivative`, `det2x2` | Legado — no replicar |
+| `falsaPosicion` sin valores por defecto para `tolerancia`/`maxIter` | `src/no-lineales/falsa-posicion.js` | Inconsistencia pendiente de corregir |
+| Duplicado `gauss-seidel.js` / `gauss_seidel.js` | `src/lineales/` | Dos implementaciones del mismo método con nombres distintos |
+| `punto_fijo.js` con parámetros posicionales vs `punto-fijo.js` con objeto | `src/no-lineales/` | Dos versiones, la posicional es legado |
 
-- llamar a la función con cualquier orden;
-- omitir parámetros opcionales;
-- agregar nuevos parámetros sin romper compatibilidad.
-
-## Correcto
-
-```js
-// Definición
-function gaussSeidel({
-  A,
-  b,
-  x0,
-  tolerancia = 1e-6,
-  maxIter = 100
-}) { ... }
-
-// Uso
-gaussSeidel({
-  A: miMatriz,
-  b: miVector,
-  tolerancia: 1e-4
-});
-```
-
-## Incorrecto
-
-```js
-// Definición posicional — prohibida en API pública
-function gaussSeidel(A, b, x0, tolerancia, maxIter) {
-  ...
-}
-```
-
-Las funciones internas de utilidad (`validarMatrizCuadrada`, `calcularError`, etc.) pueden usar parámetros posicionales cuando son simples y su firma no va a crecer.
-
----
-
-# 6. Nombres del objeto de retorno
-
-Todos los métodos públicos retornan el objeto producido por `crearResultado`, que garantiza esta estructura fija.
-
-| Campo | Descripción |
-|-------|-------------|
-| `resultado` | El valor principal calculado (vector solución, número, etc.). |
-| `iteraciones` | Array con el historial paso a paso. |
-| `convergio` | `true` si el método convergió antes de `maxIter` (solo iterativos). |
-| `mensaje` | Texto descriptivo del resultado. |
-| `meta` | Objeto con `metodo`, `parametros` y `tiempo_ms`. |
-
-No se deben agregar campos fuera de esta estructura sin actualizar `src/core/contrato.js`.
-
----
-
-# Resumen rápido
-
-| Regla | Ejemplo correcto | Ejemplo incorrecto |
-|--------|------------------|--------------------|
-| camelCase | `gaussSeidel`, `tolerancia` | `gauss_seidel`, `Tolerancia` |
-| Español | `convergio`, `iteraciones` | `converged`, `iterations` |
-| Parámetro de tolerancia | `tolerancia = 1e-6` | `tol`, `epsilon`, `eps` |
-| Parámetro de iteraciones | `maxIter = 100` | `maxIteraciones`, `nMax` |
-| Prefijo validación | `validarVector` | `checkVector`, `verificarVector` |
-| Prefijo construcción | `crearResultado` | `makeResult`, `buildOutput` |
-| Firma de función pública | `f({ A, b, x0 })` | `f(A, b, x0)` |
+> 👉 Ver `docs/arquitectura-decisiones.md` (ADR-001 y ADR-005) para el contexto histórico de estas inconsistencias.
