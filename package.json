@@ -72,3 +72,12 @@
 "dependencies": {
   "mathjs": "^13.0.0"
 }
+
+"peerDependencies": {
+  "decimal.js": ">=10.0.0"
+},
+"peerDependenciesMeta": {
+  "decimal.js": {
+    "optional": true
+  }
+}
